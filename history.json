@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2026-06-10T19:15:39.324Z",
+    "bestBuy": 9.92,
+    "bestSell": 9.95,
+    "spread": 0.02999999999999936,
+    "makerFeeBuyPct": 0.125,
+    "makerFeeSellPct": 0.25,
+    "takerFeeBuyPct": null,
+    "takerFeeSellPct": null
+  },
+  {
+    "timestamp": "2026-03-28T07:42:20.478Z",
+    "bestBuy": 9.32,
+    "bestSell": 9.35,
+    "spread": 0.02999999999999936,
+    "makerFeeBuyPct": 0.125,
+    "makerFeeSellPct": 0.25,
+    "takerFeeBuyPct": null,
+    "takerFeeSellPct": null
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "name": "calculadora-p2p-radar",
+  "version": "1.0.0",
+  "description": "Herramienta de Trading P2P y Radar de Escaneo Automático",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "Usuario",
+  "license": "ISC",
+  "dependencies": {}
+}

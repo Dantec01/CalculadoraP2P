@@ -1,0 +1,8 @@
+{
+  "autoScanEnabled": false,
+  "intervalMinutes": 5,
+  "topAnuncios": 5,
+  "telToken": "",    // aqui va tu token de telegram
+  "telChat": "",
+  "telMinSpread": 0.05
+}

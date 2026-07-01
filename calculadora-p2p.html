@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora P2P · BOB/USDT</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface2: #f2f2f7;
+      --border: #d1d1d6;
+      --accent: #007aff;
+      --accent2: #34c759;
+      --accent3: #ff3b30;
+      --text: #1d1d1f;
+      --muted: #86868b;
+      --muted2: #98989d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      padding: 32px 16px 64px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .logo-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .logo-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .logo-title span {
+      color: var(--accent);
+    }
+
+    .badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      background: rgba(0, 122, 255, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 122, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 4px;
+      letter-spacing: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Grid layout */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+
+      .grid,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card:focus-within {
+      border-color: rgba(0, 122, 255, 0.35);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-label .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-buy {
+      background: var(--accent2);
+    }
+
+    .dot-sell {
+      background: var(--accent3);
+    }
+
+    .dot-cap {
+      background: var(--accent);
+    }
+
+    .dot-fee {
+      background: #7c6ff7;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted2);
+      position: absolute;
+      right: 12px;
+      pointer-events: none;
+      letter-spacing: 1px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 18px;
+      padding: 14px 48px 14px 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: rgba(0, 122, 255, 0.5);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    }
+
+    .sub-note {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .fee-source-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+
+    .fee-source-chip.binance {
+      color: var(--accent2);
+      border-color: rgba(61, 214, 140, 0.45);
+      background: rgba(61, 214, 140, 0.08);
+    }
+
+    .fee-source-chip.config {
+      color: var(--accent);
+      border-color: rgba(0, 122, 255, 0.45);
+      background: rgba(0, 122, 255, 0.08);
+    }
+
+    .fee-source-value {
+      color: var(--muted2);
+    }
+
+    /* Section headers */
+    .section-head {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted2);
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-head::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Calculate button */
+    .calc-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 18px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.4);
+    }
+
+    .calc-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 122, 255, 0.25);
+    }
+
+    .calc-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Results */
+    .results {
+      margin-top: 28px;
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .results.visible {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .results-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+    }
+
+    .stat-card.green::before {
+      background: var(--accent2);
+    }
+
+    .stat-card.red::before {
+      background: var(--accent3);
+    }
+
+    .stat-card.yellow::before {
+      background: var(--accent);
+    }
+
+    .stat-card.purple::before {
+      background: #7c6ff7;
+    }
+
+    .stat-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: 'Space Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stat-value.green {
+      color: var(--accent2);
+    }
+
+    .stat-value.red {
+      color: var(--accent3);
+    }
+
+    .stat-value.yellow {
+      color: var(--accent);
+    }
+
+    .stat-value.purple {
+      color: #7c6ff7;
+    }
+
+    .stat-unit {
+      font-size: 11px;
+      color: var(--muted2);
+      margin-top: 4px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Big profit card */
+    .profit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .profit-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 100% 50%, rgba(61, 214, 140, 0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .profit-left .label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .profit-left .big {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+
+    .profit-left .big.positive {
+      color: var(--accent2);
+    }
+
+    .profit-left .big.negative {
+      color: var(--accent3);
+    }
+
+    .profit-left .sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted2);
+      margin-top: 4px;
+    }
+
+    .profit-right {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 160px;
+    }
+
+    .profit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .profit-row .k {
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    .profit-row .v {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Breakdown table */
+    .breakdown {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .breakdown-head {
+      padding: 14px 20px;
+      background: var(--surface2);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: background 0.15s;
+    }
+
+    .breakdown-row:last-child {
+      border-bottom: none;
+    }
+
+    .breakdown-row:hover {
+      background: var(--surface2);
+    }
+
+    .breakdown-row .desc {
+      font-size: 13px;
+      color: var(--muted2);
+    }
+
+    .breakdown-row .amount {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .amount.pos {
+      color: var(--accent2);
+    }
+
+    .amount.neg {
+      color: var(--accent3);
+    }
+
+    .amount.neu {
+      color: var(--text);
+    }
+
+    /* Error */
+    .error-box {
+      background: rgba(224, 92, 92, 0.1);
+      border: 1px solid rgba(224, 92, 92, 0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--accent3);
+      margin-top: 12px;
+      display: none;
+    }
+
+    .error-box.show {
+      display: block;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+
+    .market-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .market-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .select-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      padding: 12px 14px;
+      outline: none;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mini-btn.primary {
+      background: var(--accent);
+      color: #0a0c10;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .mini-btn.danger {
+      border-color: rgba(224, 92, 92, 0.4);
+      color: var(--accent3);
+    }
+
+    .market-status {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted2);
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .market-status.market-meta {
+      margin-top: 6px;
+      font-size: 10px;
+      letter-spacing: 0.6px;
+    }
+
+    .market-status .ok {
+      color: var(--accent2);
+    }
+
+    .market-status .warn {
+      color: var(--accent3);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+    }
+
+    .history-table th,
+    .history-table td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .history-table th {
+      color: var(--muted2);
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: var(--surface2);
+    }
+
+    .history-table tr:hover td {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .history-table td.time-col {
+      color: var(--muted2);
+    }
+
+    .history-table td.num-buy,
+    .history-table td.num-sell,
+    .history-table td.num-spread,
+    .history-table td.num-sim,
+    .history-table td.num-fee {
+      font-weight: 700;
+    }
+
+    .history-table td.num-buy {
+      color: var(--accent2);
+    }
+
+    .history-table td.num-sell {
+      color: var(--accent3);
+    }
+
+    .history-table td.num-spread.pos {
+      color: var(--accent);
+    }
+
+    .history-table td.num-spread.neg {
+      color: var(--accent3);
+    }
+
+    .history-table td.num-spread.neu {
+      color: var(--text);
+    }
+
+    .history-table td.num-sim.pos {
+      color: var(--accent2);
+    }
+
+    .history-table td.num-sim.neg {
+      color: var(--accent3);
+    }
+
+    .history-table td.num-sim.neu {
+      color: var(--text);
+    }
+
+    .history-table td.num-fee {
+      color: #7c6ff7;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <div class="logo">
+        <span class="logo-tag">Herramienta de trading</span>
+        <h1 class="logo-title">P2P <span>BOB</span> / USDT</h1>
+      </div>
+      <span class="badge">MERCADO BOLIVIANO</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="calculadora">Calculadora</button>
+      <button class="tab-btn" data-tab="mercado">Radar P2P Binance</button>
+    </div>
+
+    <section class="tab-panel active" id="tab-calculadora">
+
+      <!-- Precios -->
+      <div class="section-head">Precios de mercado</div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-label"><span class="dot dot-buy"></span>Precio de compra USDT</div>
+          <div class="input-wrap">
+            <input type="number" id="precioCom" placeholder="6.90" step="0.01" min="0">
+            <span class="currency-tag">BOB</span>
+          </div>
+          <div class="sub-note">¿Cuántos BOB pagas por 1 USDT?</div>
+        </div>
+        <div class="card">
+          <div class="card-label"><span class="dot dot-sell"></span>Precio de venta USDT</div>
+          <div class="input-wrap">
+            <input type="number" id="precioVen" placeholder="7.10" step="0.01" min="0">
+            <span class="currency-tag">BOB</span>
+          </div>
+          <div class="sub-note">¿Cuántos BOB recibes por 1 USDT?</div>
+        </div>
+      </div>
+
+      <!-- Capital -->
+      <div class="section-head">Capital inicial</div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-label"><span class="dot dot-cap"></span>Capital disponible para operar</div>
+        <div class="input-wrap">
+          <input type="number" id="capital" placeholder="500" step="0.01" min="0">
+          <span class="currency-tag">USDT</span>
+        </div>
+        <div class="sub-note">Monto en USDT. Las comisiones de Binance se cobran sobre USDT.</div>
+      </div>
+
+      <!-- Comisiones -->
+      <div class="section-head">Comisiones</div>
+      <div class="control-row" style="margin-top:0; margin-bottom:12px;">
+        <label class="sub-note" for="feeType" style="display:block;margin-bottom:6px;width:100%">Tipo de comisión
+          (aplica a todos los campos)</label>
+        <select id="feeType" class="select-input">
+          <option value="maker" selected>Maker (porcentaje)</option>
+          <option value="taker">Taker (fijo en USDT)</option>
+        </select>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-label"><span class="dot dot-fee"></span>Comisión de compra</div>
+          <div class="input-wrap">
+            <input type="number" id="comCom" placeholder="0.10" step="0.01" min="0" max="100">
+            <span class="currency-tag">%</span>
+          </div>
+          <div class="sub-note">% aplicado al comprar USDT</div>
+        </div>
+        <div class="card">
+          <div class="card-label"><span class="dot dot-fee"></span>Comisión de venta</div>
+          <div class="input-wrap">
+            <input type="number" id="comVen" placeholder="0.10" step="0.01" min="0" max="100">
+            <span class="currency-tag">%</span>
+          </div>
+          <div class="sub-note">% aplicado al vender USDT</div>
+        </div>
+      </div>
+      <div class="sub-note" id="calcFeeMeta" style="margin-top:12px; margin-bottom:12px">Se usan las comisiones
+        configuradas manualmente.</div>
+
+      <div class="error-box" id="errorBox">⚠ Por favor completa todos los campos correctamente.</div>
+
+      <button class="calc-btn" onclick="calcular()">Calcular operación</button>
+
+      <!-- Results -->
+      <div class="results" id="results">
+
+        <div class="section-head" style="margin-top:32px">Resumen de la operación</div>
+
+        <!-- Profit card -->
+        <div class="profit-card">
+          <div class="profit-left">
+            <div class="label">GANANCIA NETA</div>
+            <div class="big" id="res-ganancia">—</div>
+            <div class="sub" id="res-ganancia-pct">—</div>
+          </div>
+          <div class="profit-right">
+            <div class="profit-row">
+              <span class="k">USDT a operar</span>
+              <span class="v" id="res-usdt">—</span>
+            </div>
+            <div class="profit-row">
+              <span class="k">BOB invertidos (compra)</span>
+              <span class="v" id="res-bob-pagados">—</span>
+            </div>
+            <div class="profit-row">
+              <span class="k">BOB recuperados (venta)</span>
+              <span class="v" id="res-bob-recuperados">—</span>
+            </div>
+            <div class="profit-row">
+              <span class="k">Spread bruto</span>
+              <span class="v" id="res-spread">—</span>
+            </div>
+            <div class="profit-row">
+              <span class="k">Total comisiones</span>
+              <span class="v" style="color:var(--accent3)" id="res-com-total">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="results-grid">
+          <div class="stat-card green">
+            <div class="stat-label">Capital USDT</div>
+            <div class="stat-value green" id="stat-usdt">—</div>
+            <div class="stat-unit">USDT</div>
+          </div>
+          <div class="stat-card yellow">
+            <div class="stat-label">Spread por USDT</div>
+            <div class="stat-value yellow" id="stat-spread">—</div>
+            <div class="stat-unit">BOB / USDT</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-label">ROI operación</div>
+            <div class="stat-value purple" id="stat-roi">—</div>
+            <div class="stat-unit">sobre BOB invertidos</div>
+          </div>
+        </div>
+
+        <!-- Breakdown -->
+        <div class="section-head">Desglose detallado</div>
+        <div class="breakdown">
+          <div class="breakdown-head">Flujo de la operación</div>
+          <div class="breakdown-row">
+            <span class="desc">Capital inicial (USDT)</span>
+            <span class="amount neu" id="bd-capital">—</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="desc">Comisión de compra (sobre USDT)</span>
+            <span class="amount neg" id="bd-com-com">—</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="desc">USDT efectivos para operar</span>
+            <span class="amount neu" id="bd-usdt-efectivos">—</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="desc">BOB pagados por USDT (al precio de compra)</span>
+            <span class="amount pos" id="bd-bob-pagados">—</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="desc">BOB brutos de la venta</span>
+            <span class="amount pos" id="bd-bob-bruto">—</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="desc">Comisión de venta (sobre BOB)</span>
+            <span class="amount neg" id="bd-com-ven">—</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="desc">BOB netos recibidos</span>
+            <span class="amount pos" id="bd-bob-neto">—</span>
+          </div>
+          <div class="breakdown-row" style="background:var(--surface2)">
+            <span class="desc" style="font-weight:700;color:var(--text)">Ganancia / Pérdida neta</span>
+            <span class="amount" id="bd-ganancia" style="font-size:16px">—</span>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="tab-panel" id="tab-mercado">
+      <div class="section-head">Radar de mercado P2P</div>
+
+      <div class="market-controls">
+        <div class="card">
+          <div class="card-label"><span class="dot dot-cap"></span>Configuración de escaneo</div>
+
+          <label class="sub-note" for="intervaloScan" style="display:block;margin-bottom:6px">Intervalo
+            automático</label>
+          <select id="intervaloScan" class="select-input">
+            <option value="1">Cada 1 minuto</option>
+            <option value="3">Cada 3 minutos</option>
+            <option value="5" selected>Cada 5 minutos</option>
+            <option value="10">Cada 10 minutos</option>
+            <option value="15">Cada 15 minutos</option>
+            <option value="30">Cada 30 minutos</option>
+            <option value="60">Cada 1 hora</option>
+          </select>
+
+          <label class="sub-note" for="topAnuncios" style="display:block;margin:10px 0 6px">Tomar mejores precios de los
+            primeros N anuncios</label>
+          <select id="topAnuncios" class="select-input">
+            <option value="3">Top 3</option>
+            <option value="5" selected>Top 5</option>
+            <option value="10">Top 10</option>
+            <option value="15">Top 15</option>
+          </select>
+
+          <div class="control-row">
+            <button class="mini-btn primary" id="btnScanNow">Escanear ahora</button>
+            <button class="mini-btn" id="btnStartScan">Iniciar autoescaneo</button>
+            <button class="mini-btn" id="btnStopScan">Detener</button>
+            <button class="mini-btn danger" id="btnClearHistory">Limpiar historial</button>
+          </div>
+
+          <div class="market-status" id="marketStatus">Estado: sin escaneos todavía.</div>
+          <div class="market-status market-meta" id="autoScanMeta">Autoescaneo inactivo.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label"><span class="dot dot-buy"></span>Último snapshot</div>
+          <div class="results-grid" style="margin-bottom:0">
+            <div class="stat-card green">
+              <div class="stat-label">Compra USDT</div>
+              <div class="stat-value green" id="snapBuy">—</div>
+              <div class="stat-unit">BOB / USDT</div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-label">Venta USDT</div>
+              <div class="stat-value red" id="snapSell">—</div>
+              <div class="stat-unit">BOB / USDT</div>
+            </div>
+            <div class="stat-card yellow">
+              <div class="stat-label">Spread</div>
+              <div class="stat-value yellow" id="snapSpread">—</div>
+              <div class="stat-unit">BOB / USDT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">Historial de escaneos</div>
+
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-label"><span class="dot dot-fee"></span>Configuracion de simulacion</div>
+        <div class="grid-3" style="margin-bottom:0">
+          <div>
+            <label class="sub-note" for="simCapital" style="display:block;margin-bottom:6px">Capital para
+              simular</label>
+            <div class="input-wrap">
+              <input type="number" id="simCapital" min="0" step="0.01" placeholder="500">
+              <span class="currency-tag">USDT</span>
+            </div>
+          </div>
+          <div>
+            <label class="sub-note" for="simFeeBuy" style="display:block;margin-bottom:6px">Comision compra</label>
+            <div class="input-wrap">
+              <input type="number" id="simFeeBuy" min="0" max="100" step="0.01" placeholder="0.10">
+              <span class="currency-tag">%</span>
+            </div>
+          </div>
+          <div>
+            <label class="sub-note" for="simFeeSell" style="display:block;margin-bottom:6px">Comision venta</label>
+            <div class="input-wrap">
+              <input type="number" id="simFeeSell" min="0" max="100" step="0.01" placeholder="0.10">
+              <span class="currency-tag">%</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label class="sub-note" for="feeMode" style="display:block;margin-bottom:6px">Modo fees</label>
+          <select id="feeMode" class="select-input">
+            <option value="config" selected>Manual (configuracion)</option>
+            <option value="binance">Binance (usa datos de Binance)</option>
+          </select>
+        </div>
+        <div class="sub-note">Modo fees aplica tanto para simulacion como para calculadora.</div>
+        <div class="sub-note" id="simFeeMeta" style="margin-top:6px">Fuente simulacion: comisiones de configuracion.
+        </div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-label"><span class="dot dot-fee"></span>Notificaciones por Telegram</div>
+          <div class="grid-3" style="margin-bottom:0">
+            <div>
+              <label class="sub-note" for="telToken" style="display:block;margin-bottom:6px">Bot Token</label>
+              <input type="text" id="telToken" class="select-input" placeholder="1234:ABC..."
+                style="padding:10px;font-size:12px">
+            </div>
+            <div>
+              <label class="sub-note" for="telChat" style="display:block;margin-bottom:6px">Chat ID</label>
+              <input type="text" id="telChat" class="select-input" placeholder="123456789"
+                style="padding:10px;font-size:12px">
+            </div>
+            <div>
+              <label class="sub-note" for="telMinSpread" style="display:block;margin-bottom:6px">Spread mínimo
+                alerta</label>
+              <div class="input-wrap">
+                <input type="number" id="telMinSpread" min="0" step="0.01" placeholder="0.05"
+                  style="padding:10px 48px 10px 10px;font-size:14px">
+                <span class="currency-tag">BOB</span>
+              </div>
+            </div>
+          </div>
+          <div class="sub-note" style="margin-top:10px">Recibe alertas en el celular cuando el spread supera el mínimo.
+            Crea tu bot en Telegram con <b>@BotFather</b>.</div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Mejor compra USDT</th>
+                <th>Mejor venta USDT</th>
+                <th>Spread</th>
+                <th>Maker fee (B/S)</th>
+                <th>Taker fee (B/S)</th>
+                <th>Simulacion</th>
+              </tr>
+            </thead>
+            <tbody id="scanRows">
+              <tr>
+                <td colspan="7" style="color:var(--muted2)">Sin datos por ahora. Presiona "Escanear ahora".</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+    </section>
+
+    <footer>CALCULADORA P2P · BOB/USDT · USO PERSONAL · NO ES ASESORIA FINANCIERA</footer>
+  </div>
+
+  <script>
+    const BINANCE_P2P_API = window.location.protocol === 'file:'
+      ? 'http://localhost:8787/api/p2p'
+      : '/api/p2p';
+    const DB_API = window.location.protocol === 'file:'
+      ? 'http://localhost:8787/api/history'
+      : '/api/history';
+    const SIM_CONFIG_KEY = 'p2pBinanceBobUsdtSimulationConfig';
+    const TELEGRAM_CONFIG_KEY = 'p2pBinanceTelegram';
+    let globalHistory = [];
+    let lastAlertTime = 0;
+    let lastAlertSpread = -999;
+    const CALC_INPUTS_KEY = 'p2pBinanceBobUsdtCalcInputs';
+    let scanTimer = null;
+    let autoScanCountdownTimer = null;
+    let autoScanIntervalMs = 0;
+    let nextAutoScanAt = null;
+    let scanInProgress = false;
+
+    function fmt(n, dec = 2) {
+      return n.toLocaleString('es-BO', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtPct(n, dec = 3) {
+      return `${fmt(n, dec)}%`;
+    }
+
+    function pctLabel(n) {
+      return Number.isFinite(n) ? fmtPct(n) : '—';
+    }
+
+    function sourceBadge(source) {
+      const cls = source === 'Binance' ? 'binance' : 'config';
+      return `<span class="fee-source-chip ${cls}">${source}</span>`;
+    }
+
+    function fmtTime(iso) {
+      return new Date(iso).toLocaleString('es-BO', {
+        hour12: false,
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function setMarketStatus(message, mode = 'normal') {
+      const el = document.getElementById('marketStatus');
+      const cls = mode === 'ok' ? 'ok' : mode === 'warn' ? 'warn' : '';
+      el.innerHTML = cls ? `<span class="${cls}">${message}</span>` : message;
+    }
+
+    function setAutoScanMeta(message, mode = 'normal') {
+      const el = document.getElementById('autoScanMeta');
+      const cls = mode === 'ok' ? 'ok' : mode === 'warn' ? 'warn' : '';
+      el.innerHTML = cls ? `<span class="${cls}">${message}</span>` : message;
+    }
+
+    function fmtCountdown(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const min = Math.floor(totalSec / 60);
+      const sec = totalSec % 60;
+      return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function updateAutoScanMeta() {
+      if (!scanTimer || !autoScanIntervalMs || !nextAutoScanAt) {
+        setAutoScanMeta('Autoescaneo inactivo.', 'normal');
+        return;
+      }
+
+      const remaining = Math.max(0, nextAutoScanAt - Date.now());
+      const minutes = Math.max(1, Math.round(autoScanIntervalMs / 60000));
+      setAutoScanMeta(`Proximo escaneo en ${fmtCountdown(remaining)} · intervalo ${minutes} min`, 'ok');
+    }
+
+    function startAutoScanCountdown() {
+      stopAutoScanCountdown();
+      updateAutoScanMeta();
+      autoScanCountdownTimer = setInterval(updateAutoScanMeta, 1000);
+    }
+
+    function stopAutoScanCountdown() {
+      if (autoScanCountdownTimer) {
+        clearInterval(autoScanCountdownTimer);
+        autoScanCountdownTimer = null;
+      }
+    }
+
+    function readHistory() {
+      return globalHistory;
+    }
+
+    async function loadHistoryFromDB() {
+      try {
+        const res = await fetch(DB_API);
+        if (res.ok) {
+          globalHistory = await res.json();
+        }
+      } catch (err) {
+        console.error('Error DB:', err);
+      }
+    }
+
+    function toPercentRate(rawRate) {
+      const rate = parseFloat(rawRate);
+      if (!Number.isFinite(rate)) return null;
+      return rate <= 1 ? rate * 100 : rate;
+    }
+
+    function feePairLabel(buyRate, sellRate, feeMode, fallbackBuy, fallbackSell) {
+      let effectiveBuy, effectiveSell;
+
+      if (feeMode === 'config') {
+        effectiveBuy = fallbackBuy;
+        effectiveSell = fallbackSell;
+      } else {
+        effectiveBuy = Number.isFinite(buyRate) && buyRate >= 0 ? buyRate : fallbackBuy;
+        effectiveSell = Number.isFinite(sellRate) && sellRate >= 0 ? sellRate : fallbackSell;
+      }
+
+      if (!Number.isFinite(effectiveBuy) && !Number.isFinite(effectiveSell)) {
+        return 'No reportado';
+      }
+      const buy = Number.isFinite(effectiveBuy) ? fmtPct(effectiveBuy) : '—';
+      const sell = Number.isFinite(effectiveSell) ? fmtPct(effectiveSell) : '—';
+      return `${buy} / ${sell}`;
+    }
+
+    function readSimulationConfig() {
+      const fallback = { capital: 5000, feeBuy: 0.1, feeSell: 0.1, feeMode: 'config' };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SIM_CONFIG_KEY) || '{}');
+        const capital = Number.isFinite(parsed.capital) && parsed.capital > 0 ? parsed.capital : fallback.capital;
+        const legacyFee = Number.isFinite(parsed.fee) && parsed.fee >= 0 ? parsed.fee : null;
+        const feeBuy = Number.isFinite(parsed.feeBuy) && parsed.feeBuy >= 0
+          ? parsed.feeBuy
+          : (legacyFee ?? fallback.feeBuy);
+        const feeSell = Number.isFinite(parsed.feeSell) && parsed.feeSell >= 0
+          ? parsed.feeSell
+          : (legacyFee ?? fallback.feeSell);
+        const feeMode = parsed.feeMode === 'binance' || parsed.feeMode === 'config' ? parsed.feeMode : fallback.feeMode;
+        return { capital, feeBuy, feeSell, feeMode };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveSimulationConfig(config) {
+      localStorage.setItem(SIM_CONFIG_KEY, JSON.stringify(config));
+    }
+
+    function saveCalcInputs() {
+      const data = {
+        precioCom: document.getElementById('precioCom').value,
+        precioVen: document.getElementById('precioVen').value,
+        capital: document.getElementById('capital').value,
+        comCom: document.getElementById('comCom').value,
+        comVen: document.getElementById('comVen').value,
+        feeType: document.getElementById('feeType').value
+      };
+      localStorage.setItem(CALC_INPUTS_KEY, JSON.stringify(data));
+    }
+
+    function loadCalcInputs() {
+      try {
+        const data = JSON.parse(localStorage.getItem(CALC_INPUTS_KEY) || '{}');
+        if (data.precioCom) document.getElementById('precioCom').value = data.precioCom;
+        if (data.precioVen) document.getElementById('precioVen').value = data.precioVen;
+        if (data.capital) document.getElementById('capital').value = data.capital;
+        if (data.comCom) document.getElementById('comCom').value = data.comCom;
+        if (data.comVen) document.getElementById('comVen').value = data.comVen;
+        if (data.feeType) {
+          const el = document.getElementById('feeType');
+          el.value = data.feeType;
+          el.dispatchEvent(new Event('change'));
+        }
+      } catch { }
+    }
+
+    function loadTelegramConfig() {
+      try {
+        const data = JSON.parse(localStorage.getItem(TELEGRAM_CONFIG_KEY) || '{}');
+        if (data.token) document.getElementById('telToken').value = data.token;
+        if (data.chat) document.getElementById('telChat').value = data.chat;
+        if (data.min) document.getElementById('telMinSpread').value = data.min;
+      } catch { }
+    }
+
+    function saveTelegramConfig() {
+      const data = {
+        token: document.getElementById('telToken').value.trim(),
+        chat: document.getElementById('telChat').value.trim(),
+        min: parseFloat(document.getElementById('telMinSpread').value) || 0
+      };
+      localStorage.setItem(TELEGRAM_CONFIG_KEY, JSON.stringify(data));
+    }
+
+    function getSimulationInputValues() {
+      const simConfig = readSimulationConfig();
+      const capitalInput = document.getElementById('simCapital').value;
+      const feeBuyInput = document.getElementById('simFeeBuy').value;
+      const feeSellInput = document.getElementById('simFeeSell').value;
+      const feeMode = document.getElementById('feeMode').value === 'binance' ? 'binance' : 'config';
+
+      const capital = Number.isFinite(parseFloat(capitalInput)) && parseFloat(capitalInput) > 0
+        ? parseFloat(capitalInput)
+        : simConfig.capital;
+      const feeBuy = Number.isFinite(parseFloat(feeBuyInput)) && parseFloat(feeBuyInput) >= 0
+        ? parseFloat(feeBuyInput)
+        : simConfig.feeBuy;
+      const feeSell = Number.isFinite(parseFloat(feeSellInput)) && parseFloat(feeSellInput) >= 0
+        ? parseFloat(feeSellInput)
+        : simConfig.feeSell;
+
+      return { capital, feeBuy, feeSell, feeMode };
+    }
+
+    function resolveFeePct(binanceFeePct, fallbackFeePct, feeMode) {
+      if (feeMode === 'binance' && Number.isFinite(binanceFeePct) && binanceFeePct >= 0) {
+        return binanceFeePct;
+      }
+      return fallbackFeePct;
+    }
+
+    function simulateSnapshot(item, capital, fallbackBuyFeePct, fallbackSellFeePct, feeMode) {
+      let buyFeePct, sellFeePct;
+
+      if (feeMode === 'config') {
+        buyFeePct = fallbackBuyFeePct;
+        sellFeePct = fallbackSellFeePct;
+      } else {
+        buyFeePct = resolveFeePct(item.makerFeeBuyPct, fallbackBuyFeePct, 'binance');
+        sellFeePct = resolveFeePct(item.makerFeeSellPct, fallbackSellFeePct, 'binance');
+      }
+
+      if (!Number.isFinite(capital) || capital <= 0 || !Number.isFinite(buyFeePct) || buyFeePct < 0 || !Number.isFinite(sellFeePct) || sellFeePct < 0) {
+        return { label: 'Config invalida', cls: 'neu' };
+      }
+
+      // Las comisiones de Binance se cobran sobre USDT
+      const buyFee = capital * (buyFeePct / 100);     // Comisión de compra en USDT
+      const usdtEffective = capital - buyFee;         // USDT disponibles después de comisión
+      const bobPaid = capital * item.bestBuy;         // BOB invertidos en la compra (capital total)
+      const grossSellBob = usdtEffective * item.bestSell; // BOB brutos al vender
+      const sellFee = grossSellBob * (sellFeePct / 100);   // Comisión de venta en BOB
+      const netBob = grossSellBob - sellFee;         // BOB netos recibidos
+      const gain = netBob - bobPaid;                // Ganancia: BOB netos menos BOB invertidos
+      const investPercent = (bobPaid / capital) * 100;
+      const roi = (gain / bobPaid) * 100;
+      const sign = gain >= 0 ? '+' : '';
+      const cls = gain > 0 ? 'pos' : gain < 0 ? 'neg' : 'neu';
+
+      return {
+        label: `${sign}${fmt(gain)} BOB (${sign}${fmt(roi)}%)`,
+        cls
+      };
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('scanRows');
+      const history = readHistory();
+      const { capital, feeBuy, feeSell, feeMode } = getSimulationInputValues();
+      const simFeeMeta = document.getElementById('simFeeMeta');
+
+      if (!history.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted2)">Sin datos por ahora. Presiona "Escanear ahora".</td></tr>';
+        document.getElementById('snapBuy').textContent = '—';
+        document.getElementById('snapSell').textContent = '—';
+        document.getElementById('snapSpread').textContent = '—';
+        simFeeMeta.innerHTML = `Fuente simulacion: compra ${sourceBadge('configuracion')} <span class="fee-source-value">(${pctLabel(feeBuy)})</span> · venta ${sourceBadge('configuracion')} <span class="fee-source-value">(${pctLabel(feeSell)})</span>. Solo configuracion.`;
+        return;
+      }
+
+      const latest = history[0];
+      const usesBinanceBuy = feeMode === 'binance' && Number.isFinite(latest.makerFeeBuyPct) && latest.makerFeeBuyPct >= 0;
+      const usesBinanceSell = feeMode === 'binance' && Number.isFinite(latest.makerFeeSellPct) && latest.makerFeeSellPct >= 0;
+
+      let simBuyUsed, simSellUsed, simBuySource, simSellUsedLabel;
+
+      if (feeMode === 'config') {
+        simBuyUsed = feeBuy;
+        simSellUsed = feeSell;
+        simBuySource = 'configuracion';
+        simSellUsedLabel = 'configuracion';
+      } else {
+        simBuyUsed = resolveFeePct(latest.makerFeeBuyPct, feeBuy, 'binance');
+        simSellUsed = resolveFeePct(latest.makerFeeSellPct, feeSell, 'binance');
+        simBuySource = usesBinanceBuy ? 'Binance' : 'configuracion';
+        simSellUsedLabel = usesBinanceSell ? 'Binance' : 'configuracion';
+      }
+
+      const refNote = feeMode === 'config' ? ' Solo configuracion.' : '';
+      simFeeMeta.innerHTML = `Fuente simulacion: compra ${sourceBadge(simBuySource)} <span class="fee-source-value">(${pctLabel(simBuyUsed)})</span> · venta ${sourceBadge(simSellUsedLabel)} <span class="fee-source-value">(${pctLabel(simSellUsed)})</span>.${refNote}`;
+
+      const rows = history.map(item => {
+        const spreadClass = item.spread > 0 ? 'pos' : item.spread < 0 ? 'neg' : 'neu';
+        const spreadSign = item.spread >= 0 ? '+' : '';
+        const simulation = simulateSnapshot(item, capital, feeBuy, feeSell, feeMode);
+        const makerLabel = feePairLabel(item.makerFeeBuyPct, item.makerFeeSellPct, feeMode, feeBuy, feeSell);
+        const takerLabel = feePairLabel(item.takerFeeBuyPct, item.takerFeeSellPct, feeMode, feeBuy, feeSell);
+        return `
+      <tr>
+        <td class="time-col">${fmtTime(item.timestamp)}</td>
+        <td class="num-buy">${fmt(item.bestBuy, 4)}</td>
+        <td class="num-sell">${fmt(item.bestSell, 4)}</td>
+        <td class="num-spread ${spreadClass}">${spreadSign}${fmt(item.spread, 4)}</td>
+        <td class="num-fee">${makerLabel}</td>
+        <td class="num-fee">${takerLabel}</td>
+        <td class="num-sim ${simulation.cls}">${simulation.label}</td>
+      </tr>
+    `;
+      }).join('');
+
+      tbody.innerHTML = rows;
+
+      const last = history[0];
+      document.getElementById('snapBuy').textContent = fmt(last.bestBuy, 4);
+      document.getElementById('snapSell').textContent = fmt(last.bestSell, 4);
+      document.getElementById('snapSpread').textContent = (last.spread >= 0 ? '+' : '') + fmt(last.spread, 4);
+    }
+
+    async function scanMarket() {
+      if (scanInProgress) return;
+      scanInProgress = true;
+      setMarketStatus('Escaneando mercado a través del servidor...', 'normal');
+
+      try {
+        document.getElementById('btnScanNow').disabled = true;
+        const res = await fetch('/api/scan', { method: 'POST' });
+        if (!res.ok) {
+          const det = await res.text();
+          throw new Error(det || `HTTP ${res.status}`);
+        }
+        const item = await res.json();
+        await loadHistoryFromDB();
+        setMarketStatus(`OK ${fmtTime(item.timestamp)} · compra ${fmt(item.bestBuy, 4)} · venta ${fmt(item.bestSell, 4)}`, 'ok');
+      } catch (err) {
+        setMarketStatus(`Error del servidor: ${err.message}`, 'warn');
+      } finally {
+        scanInProgress = false;
+        document.getElementById('btnScanNow').disabled = false;
+      }
+    }
+
+    async function startAutoScan() {
+      const minutes = parseInt(document.getElementById('intervaloScan').value, 10) || 5;
+      const top = parseInt(document.getElementById('topAnuncios').value, 10) || 5;
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ autoScanEnabled: true, intervalMinutes: minutes, topAnuncios: top })
+      });
+      syncSettings();
+      setMarketStatus(`Autoescaneo local desactivado. Bot en Azure activado (${minutes} min).`, 'ok');
+    }
+
+    async function stopAutoScan() {
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ autoScanEnabled: false })
+      });
+      syncSettings();
+      setMarketStatus('Autoescaneo del bot detenido.', 'normal');
+    }
+
+    async function syncSettings() {
+      try {
+        const res = await fetch('/api/settings');
+        if (!res.ok) return;
+        const s = await res.json();
+
+        document.getElementById('intervaloScan').value = s.intervalMinutes || 5;
+        document.getElementById('topAnuncios').value = s.topAnuncios || 5;
+        document.getElementById('telToken').value = s.telToken || '';
+        document.getElementById('telChat').value = s.telChat || '';
+        document.getElementById('telMinSpread').value = s.telMinSpread || 0.05;
+
+        if (s.autoScanEnabled) {
+          const attemptMsg = s.lastScanAttempt ? ` (Últ. test: ${fmtTime(s.lastScanAttempt)})` : '';
+          setAutoScanMeta(`Bot Azure Activo cada ${s.intervalMinutes} min${attemptMsg}`, 'ok');
+        } else {
+          setAutoScanMeta('Bot en Pausa.', 'normal');
+        }
+      } catch { }
+    }
+
+    async function saveServerTelegram() {
+      const token = document.getElementById('telToken').value.trim();
+      const chat = document.getElementById('telChat').value.trim();
+      const min = parseFloat(document.getElementById('telMinSpread').value) || 0;
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telToken: token, telChat: chat, telMinSpread: min })
+      });
+    }
+
+    async function saveServerInterval() {
+      const minutes = parseInt(document.getElementById('intervaloScan').value, 10) || 5;
+      const top = parseInt(document.getElementById('topAnuncios').value, 10) || 5;
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ intervalMinutes: minutes, topAnuncios: top })
+      });
+    }
+
+    setInterval(() => {
+      loadHistoryFromDB().then(renderHistory);
+      syncSettings();
+    }, 15000);
+
+    function clearHistory() {
+      globalHistory = [];
+      renderHistory();
+      setMarketStatus('Historial limpiado.', 'normal');
+      fetch(DB_API, { method: 'DELETE' }).catch(console.error);
+    }
+
+    function setupTabs() {
+      const activeTab = localStorage.getItem('p2pActiveTab') || 'calculadora';
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+
+          btn.classList.add('active');
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+          localStorage.setItem('p2pActiveTab', btn.dataset.tab);
+        });
+      });
+
+      const tabToClick = document.querySelector(`.tab-btn[data-tab="${activeTab}"]`);
+      if (tabToClick && activeTab !== 'calculadora') {
+        tabToClick.click();
+      }
+    }
+
+    function initMarketUI() {
+      const simConfig = readSimulationConfig();
+      document.getElementById('simCapital').value = simConfig.capital;
+      document.getElementById('simFeeBuy').value = simConfig.feeBuy;
+      document.getElementById('simFeeSell').value = simConfig.feeSell;
+      document.getElementById('feeMode').value = simConfig.feeMode;
+
+      const onSimulationConfigChange = () => {
+        const values = getSimulationInputValues();
+        if (
+          Number.isFinite(values.capital) && values.capital > 0 &&
+          Number.isFinite(values.feeBuy) && values.feeBuy >= 0 &&
+          Number.isFinite(values.feeSell) && values.feeSell >= 0
+        ) {
+          saveSimulationConfig(values);
+        }
+        renderHistory();
+      };
+
+      document.getElementById('simCapital').addEventListener('input', onSimulationConfigChange);
+      document.getElementById('simFeeBuy').addEventListener('input', onSimulationConfigChange);
+      document.getElementById('simFeeSell').addEventListener('input', onSimulationConfigChange);
+      document.getElementById('feeMode').addEventListener('change', onSimulationConfigChange);
+
+      ['telToken', 'telChat', 'telMinSpread'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', saveServerTelegram);
+      });
+      document.getElementById('intervaloScan').addEventListener('change', saveServerInterval);
+      document.getElementById('topAnuncios').addEventListener('change', saveServerInterval);
+
+      document.getElementById('btnScanNow').addEventListener('click', scanMarket);
+      document.getElementById('btnStartScan').addEventListener('click', startAutoScan);
+      document.getElementById('btnStopScan').addEventListener('click', stopAutoScan);
+      document.getElementById('btnClearHistory').addEventListener('click', clearHistory);
+
+      syncSettings();
+      loadHistoryFromDB().then(() => {
+        renderHistory();
+        const res = document.getElementById('results');
+        if (res && res.classList.contains('visible')) {
+          calcular();
+        }
+      });
+    }
+
+    function calcular() {
+      const pCom = parseFloat(document.getElementById('precioCom').value);
+      const pVen = parseFloat(document.getElementById('precioVen').value);
+      const cap = parseFloat(document.getElementById('capital').value);
+      const cCom = parseFloat(document.getElementById('comCom').value) || 0;
+      const cVen = parseFloat(document.getElementById('comVen').value) || 0;
+      const feeType = document.getElementById('feeType').value;
+      const feeMode = document.getElementById('feeMode').value === 'binance' ? 'binance' : 'config';
+      const last = readHistory()[0] || {};
+
+      const binanceFeeBuyPct = feeType === 'taker' ? last.takerFeeBuyPct : last.makerFeeBuyPct;
+      const binanceFeeSellPct = feeType === 'taker' ? last.takerFeeSellPct : last.makerFeeSellPct;
+
+      const feeComPct = feeMode === 'config' ? (feeType === 'maker' ? cCom : 0) : resolveFeePct(binanceFeeBuyPct, feeType === 'maker' ? cCom : 0, 'binance');
+      const feeVenPct = feeMode === 'config' ? (feeType === 'maker' ? cVen : 0) : resolveFeePct(binanceFeeSellPct, feeType === 'maker' ? cVen : 0, 'binance');
+
+      const errBox = document.getElementById('errorBox');
+      if (isNaN(pCom) || isNaN(pVen) || isNaN(cap) || pCom <= 0 || pVen <= 0 || cap <= 0) {
+        errBox.classList.add('show');
+        document.getElementById('results').classList.remove('visible');
+        return;
+      }
+      errBox.classList.remove('show');
+
+      const feeComFijo = (feeMode === 'config' && feeType === 'taker') ? cCom : 0;
+      const feeVenFijo = (feeMode === 'config' && feeType === 'taker') ? cVen : 0;
+
+      // Cálculos
+      const comComMonto = (cap * (feeComPct / 100)) + feeComFijo; // Comisión en USDT
+      const usdtEfectivos = cap - comComMonto;                 // USDT disponibles después de comisión de compra
+      const bobPagados = cap * pCom;                        // BOB invertidos (capital total)
+      const usdtVendidos = usdtEfectivos;                     // USDT que vendes (mismo monto)
+      const bobBruto = usdtVendidos * pVen;               // BOB brutos de la venta
+      const comVenMonto = (bobBruto * (feeVenPct / 100)) + (feeVenFijo * pVen); // Comisión de venta en BOB
+      const bobNeto = bobBruto - comVenMonto;            // BOB netos recibidos
+      const ganancia = bobNeto - bobPagados;              // Ganancia: BOB netos menos BOB invertidos
+      const ganPct = (ganancia / bobPagados) * 100;     // ROI sobre BOB invertidos
+      const spread = pVen - pCom;
+      const comTotal = (comComMonto * pCom) + comVenMonto; // Total comisiones en BOB
+
+      const calcFeeMeta = document.getElementById('calcFeeMeta');
+      const usedBinanceBuy = feeMode === 'binance' && Number.isFinite(binanceFeeBuyPct) && binanceFeeBuyPct >= 0;
+      const usedBinanceSell = feeMode === 'binance' && Number.isFinite(binanceFeeSellPct) && binanceFeeSellPct >= 0;
+      const calcBuySource = feeMode === 'config' ? 'configuracion' : (usedBinanceBuy ? 'Binance' : 'configuracion');
+      const calcSellSource = feeMode === 'config' ? 'configuracion' : (usedBinanceSell ? 'Binance' : 'configuracion');
+      const calcRefNote = feeMode === 'config' ? ' Solo configuracion.' : '';
+
+      const mkLabel = (vPct, vFijo) => (feeType === 'taker' && feeMode === 'config') ? fmt(vFijo) + ' USDT' : pctLabel(vPct);
+
+      const feeSourceLabel = `Fuente calculadora: compra ${sourceBadge(calcBuySource)} <span class="fee-source-value">(${mkLabel(feeComPct, feeComFijo)})</span> · venta ${sourceBadge(calcSellSource)} <span class="fee-source-value">(${mkLabel(feeVenPct, feeVenFijo)})</span>.${calcRefNote}`;
+      calcFeeMeta.innerHTML = feeSourceLabel;
+
+      const esPos = ganancia >= 0;
+      const colorClass = esPos ? 'positive' : 'negative';
+
+      // Big profit
+      document.getElementById('res-ganancia').textContent = (esPos ? '+' : '') + fmt(ganancia) + ' BOB';
+      document.getElementById('res-ganancia').className = 'big ' + colorClass;
+      document.getElementById('res-ganancia-pct').textContent = (esPos ? '+' : '') + fmt(ganPct) + '% sobre BOB invertidos';
+
+      document.getElementById('res-usdt').textContent = fmt(cap, 4) + ' USDT';
+      document.getElementById('res-bob-pagados').textContent = fmt(bobPagados) + ' BOB';
+      document.getElementById('res-bob-recuperados').textContent = fmt(bobNeto) + ' BOB';
+      document.getElementById('res-spread').textContent = fmt(spread, 4) + ' BOB/USDT';
+      document.getElementById('res-com-total').textContent = '−' + fmt(comTotal) + ' BOB';
+
+      // Stats
+      document.getElementById('stat-usdt').textContent = fmt(cap, 4);
+      document.getElementById('stat-spread').textContent = fmt(spread, 4);
+      document.getElementById('stat-roi').textContent = (esPos ? '+' : '') + fmt(ganPct) + '%';
+
+      // Breakdown
+      document.getElementById('bd-capital').textContent = fmt(cap) + ' USDT';
+      document.getElementById('bd-com-com').textContent = '−' + fmt(comComMonto, 4) + ' USDT';
+      document.getElementById('bd-usdt-efectivos').textContent = fmt(usdtEfectivos, 4) + ' USDT';
+      document.getElementById('bd-bob-pagados').textContent = '−' + fmt(bobPagados) + ' BOB';
+      document.getElementById('bd-bob-bruto').textContent = '+' + fmt(bobBruto) + ' BOB';
+      document.getElementById('bd-com-ven').textContent = '−' + fmt(comVenMonto) + ' BOB';
+      document.getElementById('bd-bob-neto').textContent = '+' + fmt(bobNeto) + ' BOB';
+
+      const bdGan = document.getElementById('bd-ganancia');
+      bdGan.textContent = (esPos ? '+' : '') + fmt(ganancia) + ' BOB';
+      bdGan.className = 'amount ' + (esPos ? 'pos' : 'neg');
+
+      document.getElementById('results').classList.add('visible');
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      saveCalcInputs();
+    }
+
+    // Enter key support
+    document.addEventListener('keydown', e => {
+      const calcTabActive = document.getElementById('tab-calculadora').classList.contains('active');
+      if (e.key === 'Enter' && calcTabActive) calcular();
+    });
+
+    // Auto-save calculator inputs on change
+    ['precioCom', 'precioVen', 'capital', 'comCom', 'comVen', 'feeType'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', saveCalcInputs);
+        if (el.tagName === 'SELECT') el.addEventListener('change', saveCalcInputs);
+      }
+    });
+
+    document.getElementById('feeType').addEventListener('change', (e) => {
+      const isTaker = e.target.value === 'taker';
+      const tagBuy = document.querySelector('#comCom').nextElementSibling;
+      const tagSell = document.querySelector('#comVen').nextElementSibling;
+      if (tagBuy) tagBuy.textContent = isTaker ? 'USDT' : '%';
+      if (tagSell) tagSell.textContent = isTaker ? 'USDT' : '%';
+      const res = document.getElementById('results');
+      if (res.classList.contains('visible')) calcular();
+    });
+
+    setupTabs();
+    initMarketUI();
+    loadCalcInputs();
+  </script>
+</body>
+
+</html>
